@@ -14,3 +14,6 @@
 
 # Logs
 *.log
+
+# Keep the editable slide deck local. Share the exported PDF.
+presentations/*.pptx
