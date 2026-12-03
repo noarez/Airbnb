@@ -15,14 +15,14 @@ You only need a browser. The demo works offline once you’ve downloaded it.
 
 1. Choose a home in Paris. Open **AI Vibe** to describe the trip and save a few places.
 2. Select the pink **Book together** button. Choose who pays, set the split, and send invitations.
-3. Follow Daphne’s booking updates. In the standard booking, the demo attempts every charge as soon as the last payer approves. Once the reservation is confirmed, select **Continue planning with AI Vibe** to revisit saved places, try sending the agent to book a table or buy tickets, and see the stay timeline.
+3. Follow Daphne’s booking updates. With at least three days until check-in, charges are attempted as soon as the last payer approves. For a quick booking, choose a check-in less than three days away. Everyone must finish their details and pay within one hour or by check-in, whichever comes first. An incomplete quick booking cancels at the deadline. Once the reservation is confirmed, select **Continue planning with AI Vibe** to revisit saved places, try sending the agent to book a table or buy tickets, and see the stay timeline.
 
 This is a prototype. Payments, invitations, reservations, and purchases are simulated. AI Vibe uses a built-in set of example recommendations.
 
 ## Presentation and video
 
 - [Hebrew presentation (PDF)](presentations/book-together-he.pdf)
-- [Walkthrough video (MP4, 1:15)](presentations/book-together-walkthrough.mp4)
+- [Walkthrough video (MP4, 1:24)](presentations/book-together-walkthrough.mp4)
 
 Both files are also in the **presentations** folder of the downloaded ZIP.
 
