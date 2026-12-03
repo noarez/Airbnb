@@ -21,7 +21,7 @@ This is a prototype. Payments, invitations, reservations, and purchases are simu
 
 ## Presentation and video
 
-- [Hebrew presentation (PDF)](presentations/book-together-he.pdf)
+- [Hebrew presentation (PDF)](presentations/book-together-he.pdf) · Includes the pilot metrics, a detailed user story with acceptance criteria, and the AI Vibe evaluation plan.
 - [Walkthrough video (MP4, 1:24)](presentations/book-together-walkthrough.mp4)
 
 Both files are also in the **presentations** folder of the downloaded ZIP.
