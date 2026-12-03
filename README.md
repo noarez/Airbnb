@@ -15,7 +15,7 @@ You only need a browser. The demo works offline once you’ve downloaded it.
 
 1. Choose a home in Paris. Open **AI Vibe** to describe the trip and save a few places.
 2. Select the pink **Book together** button. Choose who pays, set the split, and send invitations.
-3. Follow Daphne’s booking updates. Once the reservation is confirmed, select **Continue planning with AI Vibe** to revisit saved places, try sending the agent to book a table or buy tickets, and see the stay timeline.
+3. Follow Daphne’s booking updates. In the standard booking, the demo attempts every charge as soon as the last payer approves. Once the reservation is confirmed, select **Continue planning with AI Vibe** to revisit saved places, try sending the agent to book a table or buy tickets, and see the stay timeline.
 
 This is a prototype. Payments, invitations, reservations, and purchases are simulated. AI Vibe uses a built-in set of example recommendations.
 
@@ -25,3 +25,9 @@ This is a prototype. Payments, invitations, reservations, and purchases are simu
 - [Walkthrough video (MP4, 1:15)](presentations/book-together-walkthrough.mp4)
 
 Both files are also in the **presentations** folder of the downloaded ZIP.
+
+## Research behind the proposal
+
+The presentation opens with the company and product research, then introduces Daphne and the two booking workarounds her group faces. It frames higher fee revenue and earlier collection as hypotheses to evaluate. See [Airbnb’s 2025 annual report](https://www.sec.gov/Archives/edgar/data/1559720/000155972026000004/abnb-20251231.htm), [when guests pay](https://www.airbnb.com/help/article/92), and [when payouts go to hosts](https://www.airbnb.com/help/article/3133).
+
+Airbnb [launched a group split-payment feature in 2017](https://news.airbnb.com/airbnb-makes-group-travel-easy-with-global-launch-of-split-payments). Its [current payment help](https://www.airbnb.com/help/article/444) says a full reservation payment cannot be split across multiple payment methods. The case study proposes a redesigned group booking flow.

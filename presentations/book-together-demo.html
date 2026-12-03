@@ -1867,8 +1867,8 @@ html&gt;body{padding:0}&lt;/style&gt;
           &lt;details class=&quot;timeline-info&quot; id=&quot;invitation-deadlines&quot;&gt;
             &lt;summary&gt;&lt;span aria-hidden=&quot;true&quot;&gt;i&lt;/span&gt; Standard and quick booking windows&lt;/summary&gt;
             &lt;div class=&quot;deadline-timeline&quot; role=&quot;group&quot; aria-label=&quot;Booking windows&quot;&gt;
-              &lt;div class=&quot;deadline-window&quot;&gt;&lt;span class=&quot;deadline-range&quot;&gt;Standard · 3 days or more&lt;/span&gt;&lt;strong&gt;12 hours to finish&lt;/strong&gt;&lt;span&gt;After 6 hours, remind the organizer and anyone still missing details.&lt;/span&gt;&lt;/div&gt;
-              &lt;div class=&quot;deadline-window&quot;&gt;&lt;span class=&quot;deadline-range&quot;&gt;Quick · under 3 days, over 24h&lt;/span&gt;&lt;strong&gt;1 hour to finish&lt;/strong&gt;&lt;span&gt;If more than 24 hours remain, payment follows the standard schedule.&lt;/span&gt;&lt;/div&gt;
+              &lt;div class=&quot;deadline-window&quot;&gt;&lt;span class=&quot;deadline-range&quot;&gt;Standard · 3 days or more&lt;/span&gt;&lt;strong&gt;12 hours to finish&lt;/strong&gt;&lt;span&gt;After 6 hours, remind anyone who still needs to act. Charge all shares as soon as everyone finishes.&lt;/span&gt;&lt;/div&gt;
+              &lt;div class=&quot;deadline-window&quot;&gt;&lt;span class=&quot;deadline-range&quot;&gt;Quick · under 3 days, over 24h&lt;/span&gt;&lt;strong&gt;1 hour to finish&lt;/strong&gt;&lt;span&gt;Charge all shares 24 hours before check-in.&lt;/span&gt;&lt;/div&gt;
               &lt;div class=&quot;deadline-window&quot;&gt;&lt;span class=&quot;deadline-range&quot;&gt;Quick · within 24 hours&lt;/span&gt;&lt;strong&gt;Pay during booking&lt;/strong&gt;&lt;span&gt;Payment is due 12 hours before check-in, or within the booking hour when starting inside 12 hours.&lt;/span&gt;&lt;/div&gt;
             &lt;/div&gt;
             &lt;div class=&quot;deadline-arrival&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;●&lt;/span&gt; Check-in requires full payment&lt;/div&gt;
@@ -1876,12 +1876,12 @@ html&gt;body{padding:0}&lt;/style&gt;
         &lt;/li&gt;
         &lt;li&gt;
           &lt;h4&gt;Charge every share&lt;/h4&gt;
-          &lt;p&gt;Scheduled bookings charge 24 hours before check-in. Any guest whose charge fails gets a notice to try another payment method.&lt;/p&gt;
-          &lt;details class=&quot;timeline-info&quot;&gt;&lt;summary&gt;&lt;span aria-hidden=&quot;true&quot;&gt;i&lt;/span&gt; Scheduled charge example&lt;/summary&gt;&lt;p&gt;For Friday at 15:00, charge on Thursday at 15:00. The guest has until Friday at 03:00 to retry, a 12-hour window.&lt;/p&gt;&lt;/details&gt;
+          &lt;p&gt;For a standard booking, all shares are charged as soon as everyone submits their details and approves their share. A failed charge gives that guest 12 hours to retry.&lt;/p&gt;
+          &lt;details class=&quot;timeline-info&quot;&gt;&lt;summary&gt;&lt;span aria-hidden=&quot;true&quot;&gt;i&lt;/span&gt; Standard charge example&lt;/summary&gt;&lt;p&gt;If the last guest approves at 22:00, the group is charged at 22:00. Anyone whose charge fails can retry until 10:00 the next day.&lt;/p&gt;&lt;/details&gt;
         &lt;/li&gt;
         &lt;li&gt;
           &lt;h4&gt;Resolve an unpaid balance&lt;/h4&gt;
-          &lt;p&gt;At 12 hours before check-in, the organizer of a scheduled booking can cancel or keep only guests who have paid and split the remaining amount among them.&lt;/p&gt;
+          &lt;p&gt;When the 12-hour retry window ends, the organizer can cancel or keep only the guests who paid and split the balance among them. For quick bookings with scheduled payment, this window ends 12 hours before check-in.&lt;/p&gt;
           &lt;details class=&quot;timeline-info&quot;&gt;&lt;summary&gt;&lt;span aria-hidden=&quot;true&quot;&gt;i&lt;/span&gt; New shares and refunds&lt;/summary&gt;&lt;p&gt;If €600 remains and two guests have paid, each gets an extra €300 to approve. If the organizer cancels, refund each successful payment less its share of any applicable fee. At an illustrative 50% rate, each €600 payment returns €300.&lt;/p&gt;&lt;/details&gt;
         &lt;/li&gt;
       &lt;/ol&gt;
@@ -2429,9 +2429,10 @@ const chargeDate=()=&gt;checkin()-24*HOUR;
 const decisionTime=()=&gt;checkin()-12*HOUR;
 const hoursUntilCheckIn=()=&gt; (checkin()-bookingTime)/HOUR;
 const isStandard=()=&gt;hoursUntilCheckIn()&gt;=72;
-const paymentMode=()=&gt;hoursUntilCheckIn()&gt;24?&#x27;scheduled&#x27;:hoursUntilCheckIn()&gt;12?&#x27;during-booking&#x27;:&#x27;urgent&#x27;;
-const paymentDeadline=()=&gt;paymentMode()===&#x27;urgent&#x27;?state.deadline:decisionTime();
-const fresh=()=&gt;({screen:&#x27;browse&#x27;,stay:0,atmosphere:false,checkInInput:defaultCheckIn,mode:&#x27;equal&#x27;,included:[true,true,true],weights:[1,1,1],amounts:[600,600,600],approved:[false,false,false],paid:[0,0,0],now:0,deadline:0,reminded:false,reason:&#x27;&#x27;,error:&#x27;&#x27;});
+const paymentMode=()=&gt;isStandard()?&#x27;on-approval&#x27;:hoursUntilCheckIn()&gt;24?&#x27;scheduled&#x27;:hoursUntilCheckIn()&gt;12?&#x27;during-booking&#x27;:&#x27;urgent&#x27;;
+const paysDuringBooking=()=&gt;[&#x27;during-booking&#x27;,&#x27;urgent&#x27;].includes(paymentMode());
+const paymentDeadline=()=&gt;isStandard()?state.chargeAttemptAt+12*HOUR:paymentMode()===&#x27;urgent&#x27;?state.deadline:decisionTime();
+const fresh=()=&gt;({screen:&#x27;browse&#x27;,stay:0,atmosphere:false,checkInInput:defaultCheckIn,mode:&#x27;equal&#x27;,included:[true,true,true],weights:[1,1,1],amounts:[600,600,600],approved:[false,false,false],paid:[0,0,0],now:0,deadline:0,chargeAttemptAt:0,reminded:false,reason:&#x27;&#x27;,error:&#x27;&#x27;});
 let state=fresh();
 let reservationNumber=0;
 const home=()=&gt;stays[state.stay];
@@ -2524,19 +2525,18 @@ function splitScreen(){
     &#x27;&lt;div class=&quot;demo-back&quot;&gt;&#x27;+statusButton(&#x27;listing&#x27;,&#x27;‹ Back to home&#x27;)+&#x27;&lt;/div&gt;&lt;h3&gt;Who’s joining?&lt;/h3&gt;&lt;p class=&quot;muted&quot;&gt;Add guests to the reservation and choose how to split the cost.&lt;/p&gt;&#x27;+
     &#x27;&lt;label class=&quot;field-label&quot; for=&quot;demo-split-mode&quot;&gt;Split method&lt;/label&gt;&lt;select id=&quot;demo-split-mode&quot;&gt;&#x27;+options+&#x27;&lt;/select&gt;&#x27;+people+
     &#x27;&lt;p id=&quot;demo-split-feedback&quot; class=&quot;demo-error&quot; role=&quot;alert&quot;&gt;&#x27;+state.error+&#x27;&lt;/p&gt;&#x27;+statusButton(&#x27;invite&#x27;,&#x27;Hold dates and invite payers&#x27;,true),
-    row(&#x27;Booking type&#x27;,isStandard()?&#x27;Standard booking&#x27;:&#x27;Quick booking&#x27;)+row(&#x27;Group total&#x27;,money(total()))+row(&#x27;Invitation ends&#x27;,date(startTimes().deadline))+row(&#x27;Payment&#x27;,paymentMode()===&#x27;scheduled&#x27;?date(chargeDate()):&#x27;During booking&#x27;));
+    row(&#x27;Booking type&#x27;,isStandard()?&#x27;Standard booking&#x27;:&#x27;Quick booking&#x27;)+row(&#x27;Group total&#x27;,money(total()))+row(&#x27;Invitation ends&#x27;,date(startTimes().deadline))+row(&#x27;Payment&#x27;,isStandard()?&#x27;As soon as everyone approves&#x27;:paymentMode()===&#x27;scheduled&#x27;?date(chargeDate()):&#x27;During booking&#x27;));
 }
 
 function invitation(){
-  const mode=paymentMode();
   const ready=payers().filter(i=&gt;state.approved[i]).length;
   const missing=payers().filter(i=&gt;!state.approved[i]);
-  const immediate=mode!==&#x27;scheduled&#x27;;
+  const immediate=paysDuringBooking();
   const awaitingDaphne=payers().includes(0)&amp;&amp;!state.approved[0];
   const names=missing.map(i=&gt;guests[i]).join(&#x27;, &#x27;);
   const reminder=state.reminded?&#x27;&lt;div id=&quot;setup-reminders&quot;&gt;&lt;details class=&quot;demo-email&quot; open&gt;&lt;summary&gt;Daphne’s reminder · 6 hours left&lt;/summary&gt;&lt;p&gt;Still waiting for details from &#x27;+names+&#x27;. Those guests received a reminder too.&lt;/p&gt;&lt;/details&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;;
   const status=awaitingDaphne
-    ? &#x27;Your share is &#x27;+money(state.shares[0])+&#x27;. &#x27;+(immediate?&#x27;Add your details and pay during booking.&#x27;:&#x27;Add your details and save a payment method for the scheduled charge.&#x27;)
+    ? &#x27;Your share is &#x27;+money(state.shares[0])+&#x27;. &#x27;+(immediate?&#x27;Add your details and pay during booking.&#x27;:isStandard()?&#x27;Add your details and approve your share. Everyone is charged when the last guest finishes.&#x27;:&#x27;Add your details and save a payment method for the scheduled charge.&#x27;)
     : &#x27;Invitations sent · &#x27;+ready+&#x27; of &#x27;+payers().length+&#x27; guests have completed their details. Dates and price held until &#x27;+date(state.deadline)+&#x27;.&#x27;;
   const action=awaitingDaphne
     ? statusButton(&#x27;approve&#x27;,immediate?&#x27;Add my details and pay&#x27;:&#x27;Add my details and save payment method&#x27;,true)
@@ -2553,11 +2553,15 @@ function confirmed(){
 }
 
 function recovery(){
-  const immediate=paymentMode()!==&#x27;scheduled&#x27;;
+  const immediate=paysDuringBooking();
   const missing=payers().filter(i=&gt;state.paid[i]&lt;state.shares[i]);
   const notices=missing.map(i=&gt;&#x27;&lt;details class=&quot;demo-email&quot; open&gt;&lt;summary&gt;&#x27;+(i===0?&#x27;Your payment notice&#x27;:&#x27;Payment notice sent to &#x27;+guests[i])+&#x27;&lt;/summary&gt;&lt;p&gt;&#x27;+money(state.shares[i]-state.paid[i])+&#x27; is still due. Payment can be retried by &#x27;+date(paymentDeadline())+&#x27;.&lt;/p&gt;&lt;/details&gt;&#x27;).join(&#x27;&#x27;);
   const next=missing.includes(0)?statusButton(&#x27;retry-my-payment&#x27;,&#x27;Retry my payment&#x27;,true):statusButton(&#x27;escalate&#x27;,&#x27;View payment status at the deadline&#x27;,true);
-  const status=immediate?&#x27;Everyone needs a successful payment by the deadline.&#x27;:&#x27;A charge failed. The guest has 12 hours to retry. Check-in stays blocked until all shares are paid.&#x27;;
+  const status=immediate
+    ? &#x27;Everyone needs a successful payment by the deadline.&#x27;
+    : isStandard()
+      ? &#x27;All guests approved and charges were attempted right away. One charge failed. That guest has 12 hours to retry.&#x27;
+      : &#x27;A charge failed. The guest has 12 hours to retry. Check-in stays blocked until all shares are paid.&#x27;;
   return bookingStep(&#x27;Payment needs attention&#x27;,status,next,notices,
     row(&#x27;Paid so far&#x27;,money(total()-balance()))+row(&#x27;Balance&#x27;,money(balance()))+row(&#x27;Payment deadline&#x27;,date(paymentDeadline())));
 }
@@ -2567,7 +2571,7 @@ function organizerDecision(){
   const missing=payers().filter(i=&gt;!state.paid[i]);
   const notice=&#x27;&lt;details class=&quot;demo-email&quot; open&gt;&lt;summary&gt;Organizer notice · Daphne&lt;/summary&gt;&lt;p&gt;&#x27;+missing.map(i=&gt;guests[i]).join(&#x27;, &#x27;)+&#x27; did not complete payment. &#x27;+(available?&#x27;Cancel the reservation, or keep only guests who paid and split the balance equally among them.&#x27;:&#x27;No guest has paid, so there is nobody to share the balance.&#x27;)+&#x27;&lt;/p&gt;&lt;/details&gt;&#x27;;
   const actions=(available?statusButton(&#x27;redistribute&#x27;,&#x27;Keep paid guests and split the balance&#x27;,true):&#x27;&#x27;)+statusButton(&#x27;cancel&#x27;,&#x27;Cancel booking&#x27;);
-  return bookingStep(&#x27;Organizer decision&#x27;,&#x27;Check-in is 12 hours away and &#x27;+money(balance())+&#x27; remains unpaid.&#x27;,actions,notice,
+  return bookingStep(&#x27;Organizer decision&#x27;,(isStandard()?&#x27;The 12-hour retry window has ended. &#x27;:&#x27;Check-in is 12 hours away. &#x27;)+money(balance())+&#x27; remains unpaid.&#x27;,actions,notice,
     row(&#x27;Check-in&#x27;,&#x27;Blocked&#x27;)+row(&#x27;Already paid&#x27;,money(total()-balance()))+row(&#x27;Outstanding balance&#x27;,money(balance())));
 }
 
@@ -2585,7 +2589,7 @@ function revised(){
 function finished(){
   if(state.screen===&#x27;paid&#x27;||state.screen===&#x27;checkin&#x27;){
     return bookingStep(state.screen===&#x27;checkin&#x27;?&#x27;Check-in complete&#x27;:&#x27;Ready to check in&#x27;,
-      &#x27;All shares are paid. Your group can check in at the scheduled time.&#x27;,
+      &#x27;Reservation confirmed. All shares are paid. Your group can check in at the scheduled time.&#x27;,
       state.screen===&#x27;paid&#x27;?statusButton(&#x27;checkin&#x27;,&#x27;Preview check-in&#x27;,true):statusButton(&#x27;browse&#x27;,&#x27;Explore stays again&#x27;),&#x27;&#x27;,
       row(&#x27;Total paid&#x27;,money(total()))+guests.map((g,i)=&gt;state.paid[i]?row(g,money(state.paid[i])):&#x27;&#x27;).join(&#x27;&#x27;));
   }
@@ -2609,6 +2613,7 @@ function finished(){
 }
 
 function canPlan(){
+  if(isStandard())return [&#x27;paid&#x27;,&#x27;checkin&#x27;,&#x27;solo-confirmed&#x27;].includes(state.screen);
   return [&#x27;confirmed&#x27;,&#x27;paid&#x27;,&#x27;checkin&#x27;,&#x27;decision&#x27;,&#x27;revised&#x27;,&#x27;solo-confirmed&#x27;].includes(state.screen)||
     (state.screen===&#x27;recovery&#x27;&amp;&amp;paymentMode()===&#x27;scheduled&#x27;);
 }
@@ -2653,10 +2658,15 @@ function nextAfterApproval(){
     render();
     return;
   }
+  if(isStandard()){
+    startCharges(payers().length&gt;1,state.now);
+    return;
+  }
   go(paymentMode()===&#x27;scheduled&#x27;?&#x27;confirmed&#x27;:balance()?&#x27;recovery&#x27;:&#x27;paid&#x27;);
 }
-function startCharges(fail){
-  state.now=chargeDate();
+function startCharges(fail,chargeAt=chargeDate()){
+  state.now=chargeAt;
+  state.chargeAttemptAt=chargeAt;
   const failed=fail?payers().at(-1):null;
   state.paid=state.shares.map((share,i)=&gt;i===failed?0:share);
   go(fail?&#x27;recovery&#x27;:&#x27;paid&#x27;);
@@ -2665,7 +2675,7 @@ function startCharges(fail){
 function completeDetails(i,pay){
   if(i===undefined||!payers().includes(i)||state.approved[i])return;
   state.approved[i]=true;
-  if(pay&amp;&amp;paymentMode()!==&#x27;scheduled&#x27;)state.paid[i]=state.shares[i];
+  if(pay&amp;&amp;paysDuringBooking())state.paid[i]=state.shares[i];
   nextAfterApproval();
 }
 
@@ -2719,10 +2729,11 @@ const actions={
       render();
       return;
     }
+    if(isStandard())state.now=Math.min(state.deadline,state.now+HOUR);
     payers().forEach(i=&gt;{
       if(state.approved[i])return;
       state.approved[i]=true;
-      if(paymentMode()!==&#x27;scheduled&#x27;)state.paid[i]=state.shares[i];
+      if(paysDuringBooking())state.paid[i]=state.shares[i];
     });
     nextAfterApproval();
   },
@@ -2730,7 +2741,7 @@ const actions={
   &#x27;retry-my-payment&#x27;:()=&gt;retryPayment(0),
   escalate(){
     state.now=paymentDeadline();
-    if(paymentMode()===&#x27;scheduled&#x27;)go(&#x27;decision&#x27;);
+    if(!paysDuringBooking())go(&#x27;decision&#x27;);
     else cancel(&#x27;quick-unpaid&#x27;);
   },
   redistribute(){
